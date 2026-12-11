@@ -227,7 +227,7 @@ modal.upload.start = async function () {
 
 	async function do_upload(file, dom_progress) {
 		const blobs = await api.upload(file, progress => {
-			const percent = (progress.loaded / progress.total) * 100
+			const percent = (progress.loaded / Math.max(progress.total, progress.loaded)) * 100
 			let units = ['EB', 'TB', 'GB', 'MB', 'KB', 'B'];
 			let loaded = progress.loaded
 			let total = progress.total
@@ -338,16 +338,16 @@ modal.upload.start = async function () {
  * Show some options if they're applicable to the file(s) being uploaded.
  */
 modal.upload.activate = () => {
-	$('modal-button').disabled = false
+	const files = $('modal-file').files
+	$('modal-button').disabled = files.length === 0
 	function zip_exists() {
-		const files = $('modal-file').files
 		for (let i = 0; i < files.length; ++i) {
 			if (files[i].name.endsWith('.zip')) return true
 		}
 		return false
 	}
 	$.toggle('modal-auto-unpack', zip_exists())
-	$.show('modal-hide-file')
+	$.toggle('modal-hide-file', files.length > 0)
 }
 
 modal.upload.drop_file = event => {
@@ -365,7 +365,7 @@ modal.upload.drop_file = event => {
 		// Use DataTransferItemList interface to access the file(s)
 		[...event.dataTransfer.items].forEach((item, i) => {
 			// If dropped items aren't files, reject them
-			if (item.kind === "file") {
+			if (item.webkitGetAsEntry().isFile) {
 				data.items.add(item.getAsFile())
 			}
 		})
