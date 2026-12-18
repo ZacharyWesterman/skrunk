@@ -564,7 +564,7 @@ modal.tags = async (tag_list, tag_query_name, tag_suggest_query_callback) => {
 	return tag_list
 }
 
-modal.download_zip = async (size_fn, zip_fn) => {
+modal.download_zip = async (size_fn, zip_fn, count_fn, download_fn) => {
 	const size = await size_fn()
 
 	if (size.__typename !== 'BlobCount') {
@@ -574,9 +574,54 @@ modal.download_zip = async (size_fn, zip_fn) => {
 
 	const res = await _.modal({
 		title: 'Download all matching current query?',
-		text: `This will create a zip file containing <b>${format.file_size(size.count)}</b> of file data, which will then be downloaded to your device.<br><br>Depending on your network speed and the amount of files involved, this may take a while.`,
-		buttons: ['Yes', 'No'],
+		text: `
+			Choosing "Yes" will create a zip file containing <b>${format.file_size(size.count)}</b> of file data,
+			which will then be downloaded to your device.<br><br>
+			Depending on your network speed and the amount of files involved, this may take a while.
+			If you'd rather download each file individually, select "Individual" instead.`,
+		buttons: ['Yes', 'Individual', 'No'],
 	}).catch(() => 'no')
+
+	// Don't zip the blobs, instead download each one individually.
+	if (res == 'individual') {
+		const count = await count_fn()
+		let file_num = 0
+
+		_.modal({
+			title: `Downloading ${count} files...`.replaceAll(' ', '&nbsp;'),
+			text: '<div id="progress" style="width:300px;max-width:100%">Press "Continue" to start.</div><div style="height: 10rem; align-items: center;"><i class="gg-spinner" style="transform: scale(5,5); left: 47%; top: 50%;"></i></div>',
+			buttons: ['Continue'],
+		}, () => {
+			// On load.
+			const batch_size = 5
+
+			async function next_file() {
+				if (file_num >= count) return
+
+				const field = $('progress')
+				if (!field) return
+
+				field.innerHTML = `
+					Downloading items <span class="emphasis">${file_num + 1} to ${Math.min(count, file_num + batch_size)}</span> of ${count}.<br>
+					Press "Continue" to ${file_num + batch_size < count ? 'download next batch' : 'close this modal'}.
+				`
+
+				download_fn(file_num, batch_size)
+				file_num += batch_size
+			}
+
+			$('modal-button-first').onclick = () => {
+				if (file_num >= count) {
+					_.modal.return(null)
+					return
+				}
+				next_file()
+			}
+		}).catch(() => {
+			cancelled = true;
+		})
+		return
+	}
 
 	if (res !== 'yes') return
 

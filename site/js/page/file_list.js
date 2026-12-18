@@ -285,7 +285,34 @@ export async function download_all() {
 
 	await _.modal.download_zip(
 		() => query.blobs.size(creator, tag_query, date_from, date_to, title, ephemeral),
-		(uid) => mutate.blobs.create_zip(creator, tag_query, date_from, date_to, title, ephemeral, uid)
+		(uid) => mutate.blobs.create_zip(creator, tag_query, date_from, date_to, title, ephemeral, uid),
+		async () => (await query.blobs.count(creator, tag_query, date_from, date_to, title, ephemeral)).count,
+		async (item_number, item_count) => {
+			const list = await query.blobs.list(
+				creator,
+				item_number,
+				item_count,
+				tag_query,
+				date_from,
+				date_to,
+				title,
+				ephemeral,
+				{
+					fields: [$.val('sort-by') || 'created'],
+					descending: $.val('sort-order') === 'descending',
+				},
+			)
+			if (list.__typename !== 'BlobList') return
+
+			for (const blob of list.blobs) {
+				//Download the file.
+				let link = document.createElement('a')
+				link.download = `${blob.name}${blob.ext}`
+				link.href = `/download/${blob.id}${blob.ext}`
+				link.target = '_blank'
+				link.click()
+			}
+		},
 	)
 }
 
