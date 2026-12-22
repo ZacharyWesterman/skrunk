@@ -68,7 +68,8 @@
 		"id": "ldap",
 		"name": "LDAP Server",
 		"description": "Manage an LDAP server to allow users to access other services. (requires restart)",
-		"config": true
+		"config": true,
+		"global_only": true
 	},
 	{
 		"id": "autoupload",
@@ -77,6 +78,7 @@
 		"requires": [
 			"files"
 		],
-		"config": true
+		"config": true,
+		"global_only": true
 	}
 ]

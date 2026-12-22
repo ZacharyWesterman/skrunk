@@ -58,7 +58,12 @@ export async function load_user_data(username, self_view = false) {
 		perms.then(p => Perms = p)
 	}
 
-	let p2 = api('{ getUserGroups }')
+	const p1 = api('{ getModules }')
+	const p2 = api('{ getUserGroups }')
+	const p3 = api.get_json('/config/modules.json').then(async res => {
+		const user_modules = await p1
+		return res.filter(i => !i.global_only && user_modules.includes(i.id)).map(i => i.id)
+	})
 
 	UserData = query.users.get(username)
 
@@ -67,7 +72,7 @@ export async function load_user_data(username, self_view = false) {
 		user: UserData,
 		sessions: query.users.sessions(username),
 		self_view: self_view,
-		all_modules: api('{ getModules }'),
+		all_modules: p3,
 	})
 
 	if (has_perm('admin')) {
@@ -105,7 +110,7 @@ export async function load_user_data(username, self_view = false) {
 	perms.then ? perms.then(sync_perm_descs) : sync_perm_descs()
 
 	api.get_json('/config/modules.json').then(modules => {
-		for (let mod of modules) {
+		for (let mod of modules.filter(i => !i.global_only)) {
 			const field = $(`module-name-${mod.id}`)
 			if (field) {
 				field.innerText = mod.name
@@ -143,7 +148,12 @@ export async function update_user_module(field) {
 
 		for (let module of all_modules) {
 			const enabled = enabled_modules.includes(module)
-			if ($(`module-${module}`).checked !== enabled) {
+			const field = $(`module-${module}`)
+			if (!field) {
+				continue
+			}
+
+			if (field.checked !== enabled) {
 				$.blink(`icon-module-${module}`)
 			}
 			$(`module-${module}`).checked = enabled
