@@ -131,6 +131,7 @@ async function load_widgets() {
 
 		// Minimize icon
 		const minimize = document.createElement('i')
+		minimize.id = `widget-close-${config.id}`
 		minimize.classList.add('fa-solid', 'fa-square-xmark', 'clickable', 'right')
 		minimize.onclick = async () => {
 			await $.hide(widget, true)

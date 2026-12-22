@@ -12,6 +12,18 @@
 		"message": "There are a few sites that are <i>not technically</i> part of the main website, but are still under our banner. This widget lists all of them."
 	},
 	{
+		"selector": "#widget-tagged_books",
+		"message": "This widget shows the number of books each person has catalogged. Click it to toggle between a pie and bar chart."
+	},
+	{
+		"selector": "h1",
+		"message": "Feel free to play around with any widgets you have!"
+	},
+	{
+		"selector": "#no-notifications",
+		"message": "A number will appear here when you have unread notifications."
+	},
+	{
 		"selector": ".navbar",
 		"message": "This is the <i>navbar</i>. You can reach any page on the main website this way. If you're ever unsure what the icons mean, just hover over them (or press and hold if on mobile)."
 	},
@@ -32,7 +44,39 @@
 		"message": "Click here to view books that you or other users have catalogged in our library system."
 	},
 	{
+		"selector": "#navbar-documents",
+		"message": "Click here to view and edit documents and spreadsheets, akin to Word or Google Docs."
+	},
+	{
+		"selector": "#navbar-inventory",
+		"message": "Click here to view the inventory management catalog. Like a library, but for tools or other objects."
+	},
+	{
+		"selector": "#navbar-audio",
+		"message": "Click here to view a simplified version of our audio catalog."
+	},
+	{
+		"selector": "#navbar-files",
+		"message": "Click here to view, store and organize files."
+	},
+	{
+		"selector": "#navbar-feeds",
+		"message": "Click here to access your data feeds."
+	},
+	{
+		"selector": "#navbar-upload",
+		"message": "Click here to upload files to the server."
+	},
+	{
+		"selector": "#navbar-bugs",
+		"message": "Click here to report bugs or see upcoming features."
+	},
+	{
+		"selector": "#navbar-fullscreen",
+		"message": "Click here to toggle fullscreen mode."
+	},
+	{
 		"selector": "h1",
-		"message": "More tutorials coming soon!!"
+		"message": "Thanks for reading! Feel free to check out the tutorials for other pages on the site!"
 	}
 ]

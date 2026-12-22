@@ -4,8 +4,14 @@ export default (field_name) => {
 
 		api.get_json(`/config/tutorials/${page}${field_name ? '/' + field_name : ''}.json`).then(data => {
 			data = data.reverse()
+			let last_action = null
 
 			function next_tut_info() {
+				if (last_action) {
+					eval(last_action)
+					last_action = null
+				}
+
 				const action = data.pop()
 				if (!action) {
 					document.removeEventListener('click', next_tut_info)
@@ -14,6 +20,7 @@ export default (field_name) => {
 					return
 				}
 
+				last_action = action.then
 				const field = document.querySelector(action.selector)
 				if (!field || field.style.display === 'none') {
 					// If for some reason the desired tutorial field isn't available,
@@ -22,8 +29,8 @@ export default (field_name) => {
 					return
 				}
 
+				$.focus.message(`<p>${action.message}</p><i class="emphasis">Click any blank area to ${data.length ? 'continue' : 'exit'}...</i>`)
 				$.focus(field)
-				$.focus.message(`<p>${action.message}</p><i class="emphasis">Click anywhere to ${data.length ? 'continue' : 'exit'}...</i>`)
 			}
 			document.addEventListener('click', next_tut_info)
 			next_tut_info()

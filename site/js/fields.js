@@ -280,7 +280,6 @@ $.focus = (field, bounds = { left: 0, right: 0, top: 0, bottom: 0 }, padding = 1
 		}
 
 		const rect = f.getBoundingClientRect()
-		const overlay = document.querySelector('.dark-overlay')
 
 		const left = Math.floor(rect.left - padding - (bounds.left || 0))
 		const right = Math.floor(rect.right + padding + (bounds.right || 0))
